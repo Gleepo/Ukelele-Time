@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Lagoon — Ukulele Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Carter+One&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --lagoon:#14302e;
+    --lagoon-deep:#0d2422;
+    --lagoon-card:#1c3d3a;
+    --sand:#efe3c8;
+    --sand-dim:#b8ad96;
+    --coral:#ff6e5e;
+    --coral-deep:#d94f40;
+    --seaglass:#79c7b0;
+    --koa:#d9a05b;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:var(--lagoon);
+    background-image:radial-gradient(ellipse 120% 60% at 50% -10%, #1e4541 0%, var(--lagoon) 60%);
+    color:var(--sand);
+    font-family:'Atkinson Hyperlegible',system-ui,sans-serif;
+    font-size:17px;
+    line-height:1.5;
+    min-height:100%;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:20px 16px 110px}
+  header{text-align:center;padding:14px 0 18px}
+  h1{font-family:'Carter One',cursive;font-size:30px;letter-spacing:.5px;color:var(--sand)}
+  h1 .accent{color:var(--coral)}
+  header p{color:var(--sand-dim);font-size:14px;margin-top:2px}
+
+  /* tab bar */
+  nav{
+    position:fixed;bottom:0;left:0;right:0;z-index:50;
+    background:var(--lagoon-deep);
+    border-top:1px solid #2a514d;
+    display:flex;justify-content:center;
+    padding:8px max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-bottom));
+  }
+  nav .inner{display:flex;gap:4px;width:100%;max-width:680px}
+  nav button{
+    flex:1;background:none;border:none;color:var(--sand-dim);
+    font-family:inherit;font-size:13px;font-weight:700;
+    padding:10px 4px;border-radius:10px;cursor:pointer;
+  }
+  nav button .ico{display:block;font-size:20px;margin-bottom:2px}
+  nav button.active{color:var(--lagoon-deep);background:var(--seaglass)}
+
+  section{display:none}
+  section.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  h2{font-family:'Carter One',cursive;font-size:21px;margin:18px 0 4px;color:var(--seaglass)}
+  .hint{color:var(--sand-dim);font-size:14px;margin-bottom:14px}
+
+  .card{
+    background:var(--lagoon-card);border:1px solid #2a514d;
+    border-radius:var(--radius);padding:16px;margin-bottom:14px;
+  }
+
+  /* ---------- TUNE ---------- */
+  .strings{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .string-btn{
+    background:var(--lagoon-deep);border:2px solid var(--koa);
+    border-radius:var(--radius);color:var(--sand);
+    font-family:inherit;cursor:pointer;
+    padding:22px 4px 16px;text-align:center;transition:transform .08s;
+  }
+  .string-btn:active,.string-btn.playing{transform:scale(.96);border-color:var(--coral);background:#2b1f17}
+  .string-btn .note{font-family:'Carter One',cursive;font-size:30px;display:block}
+  .string-btn .sub{font-size:12px;color:var(--sand-dim)}
+  .bigbtn{
+    width:100%;background:var(--coral);border:none;color:var(--lagoon-deep);
+    font-family:'Carter One',cursive;font-size:18px;
+    padding:14px;border-radius:var(--radius);cursor:pointer;margin-top:12px;
+  }
+  .bigbtn:active{background:var(--coral-deep)}
+  .bigbtn.secondary{background:transparent;border:2px solid var(--seaglass);color:var(--seaglass)}
+
+  /* ---------- CHORDS ---------- */
+  .chord-group{margin-bottom:6px}
+  .group-label{
+    font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--koa);margin:16px 0 8px;
+  }
+  .chord-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+  .chord-card{
+    background:var(--lagoon-card);border:1px solid #2a514d;border-radius:var(--radius);
+    padding:10px 8px 6px;text-align:center;cursor:pointer;transition:border-color .15s;
+  }
+  .chord-card:active{border-color:var(--coral)}
+  .chord-card .cname{font-family:'Carter One',cursive;font-size:20px;margin-bottom:2px}
+  .chord-card .listen{font-size:11px;color:var(--sand-dim)}
+  .chord-card svg{width:100%;max-width:120px}
+
+  /* ---------- CHANGES ---------- */
+  .pair-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .chip{
+    background:var(--lagoon-deep);border:1.5px solid #3a615c;color:var(--sand);
+    font-family:inherit;font-weight:700;font-size:15px;
+    padding:8px 14px;border-radius:99px;cursor:pointer;
+  }
+  .chip.sel{background:var(--seaglass);color:var(--lagoon-deep);border-color:var(--seaglass)}
+  .drill-pair{display:flex;justify-content:center;gap:18px;margin:6px 0 10px}
+  .drill-pair .mini{text-align:center}
+  .drill-pair .mini .cname{font-family:'Carter One',cursive;font-size:18px}
+  .drill-pair svg{width:96px}
+  .timer{
+    font-family:'Carter One',cursive;font-size:54px;text-align:center;
+    color:var(--sand);line-height:1;margin:4px 0 10px;
+  }
+  .timer.warn{color:var(--coral)}
+  .tapzone{
+    width:100%;border:none;border-radius:var(--radius);cursor:pointer;
+    background:var(--coral);color:var(--lagoon-deep);
+    font-family:'Carter One',cursive;font-size:22px;
+    padding:34px 10px;user-select:none;-webkit-user-select:none;
+  }
+  .tapzone:active{background:var(--coral-deep)}
+  .tapzone:disabled{background:#3a615c;color:var(--sand-dim)}
+  .tapzone .count{display:block;font-size:46px}
+  .drill-stats{display:flex;justify-content:space-around;margin-top:12px;text-align:center}
+  .drill-stats .num{font-family:'Carter One',cursive;font-size:24px;color:var(--seaglass)}
+  .drill-stats .lab{font-size:12px;color:var(--sand-dim)}
+
+  /* ---------- STRUM ---------- */
+  .pattern-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .lane{
+    display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:10px 0 4px;
+  }
+  .slot{
+    aspect-ratio:.72;border-radius:10px;background:var(--lagoon-deep);
+    border:1.5px solid #2a514d;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;transition:background .05s,border-color .05s;
+  }
+  .slot .arrow{font-size:26px;font-weight:700;color:var(--sand-dim)}
+  .slot.down .arrow{color:var(--sand)}
+  .slot.up .arrow{color:var(--seaglass)}
+  .slot .beat{font-size:11px;color:var(--sand-dim);margin-top:2px}
+  .slot.lit{background:var(--coral);border-color:var(--coral)}
+  .slot.lit .arrow,.slot.lit .beat{color:var(--lagoon-deep)}
+  .slot.lit-rest{border-color:var(--koa)}
+  .bpm-row{display:flex;align-items:center;gap:14px;margin:16px 0 4px}
+  .bpm-row input[type=range]{flex:1;accent-color:var(--coral);height:32px}
+  .bpm-val{font-family:'Carter One',cursive;font-size:22px;min-width:92px;text-align:right}
+  .saynames{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--sand-dim);font-size:14px}
+
+  footer{margin-top:28px;text-align:center;color:var(--sand-dim);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>La<span class="accent">goon</span></h1>
+    <p>ukulele practice · GCEA</p>
+  </header>
+
+  <!-- ============ TUNE ============ -->
+  <section id="tab-tune" class="active">
+    <h2>Tune up</h2>
+    <p class="hint">Tap a string, then match your uke to the tone. Strings left to right as you look down while holding the uke. Yes — the G is higher than the C. That's correct (re-entrant tuning).</p>
+    <div class="card">
+      <div class="strings">
+        <button class="string-btn" data-freq="392.00"><span class="note">G</span><span class="sub">4th · 392 Hz</span></button>
+        <button class="string-btn" data-freq="261.63"><span class="note">C</span><span class="sub">3rd · 262 Hz</span></button>
+        <button class="string-btn" data-freq="329.63"><span class="note">E</span><span class="sub">2nd · 330 Hz</span></button>
+        <button class="string-btn" data-freq="440.00"><span class="note">A</span><span class="sub">1st · 440 Hz</span></button>
+      </div>
+      <button class="bigbtn" id="playAll">Play all four (G → C → E → A)</button>
+    </div>
+    <div class="card">
+      <strong>Tuning tips</strong>
+      <p class="hint" style="margin:6px 0 0">Always tune <em>up</em> to the note — if a string is sharp, drop below the target and come back up. New strings drift for weeks; tune every session. Pluck near the 12th fret for a cleaner tone to match against.</p>
+    </div>
+  </section>
+
+  <!-- ============ CHORDS ============ -->
+  <section id="tab-chords">
+    <h2>Chord library</h2>
+    <p class="hint">Tap any chord to hear it. Dots show where to press; numbers are which finger (1 = index). Circles up top are open strings — just let them ring.</p>
+    <div id="chordGroups"></div>
+  </section>
+
+  <!-- ============ CHANGES ============ -->
+  <section id="tab-changes">
+    <h2>One-minute changes</h2>
+    <p class="hint">Pick a pair. Switch between the two chords as many times as you can in 60 seconds, strumming once each time. Tap the big button on every switch. 30+ is fluent.</p>
+    <div class="pair-chips" id="pairChips"></div>
+    <div class="card">
+      <div class="drill-pair" id="drillPair"></div>
+      <div class="timer" id="drillTimer">60</div>
+      <button class="tapzone" id="tapZone">Tap to start<span class="count" id="tapCount"></span></button>
+      <div class="drill-stats">
+        <div><div class="num" id="statLast">–</div><div class="lab">last run</div></div>
+        <div><div class="num" id="statBest">–</div><div class="lab">best (this pair)</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STRUM ============ -->
+  <section id="tab-strum">
+    <h2>Strum trainer</h2>
+    <p class="hint">Follow the lit boxes. ↓ down-strum, ↑ up-strum, blank = your hand still moves but doesn't touch the strings. Keep the hand swinging like a pendulum — that's the whole secret.</p>
+    <div class="pattern-chips" id="patternChips"></div>
+    <div class="card">
+      <div class="lane" id="lane"></div>
+      <div class="bpm-row">
+        <input type="range" id="bpm" min="50" max="130" value="70" step="5">
+        <div class="bpm-val"><span id="bpmVal">70</span> BPM</div>
+      </div>
+      <button class="bigbtn" id="strumGo">Start</button>
+      <div class="saynames"><input type="checkbox" id="clickEvery" checked> <label for="clickEvery">Tick on silent counts (easier to stay on beat)</label></div>
+    </div>
+    <div class="card">
+      <strong>Progression</strong>
+      <p class="hint" style="margin:6px 0 0">Master "All downs" first at 70. Then "D–DU" until boring. The Island strum is the destination — start it at 60 BPM and creep up. When you can chat while strumming it, you've won.</p>
+    </div>
+  </section>
+
+  <footer>Lagoon · built for Michael's recovery rotation · low-tier days count</footer>
+</div>
+
+<nav><div class="inner">
+  <button class="active" data-tab="tune"><span class="ico">◎</span>Tune</button>
+  <button data-tab="chords"><span class="ico">⠿</span>Chords</button>
+  <button data-tab="changes"><span class="ico">⇄</span>Changes</button>
+  <button data-tab="strum"><span class="ico">↓↑</span>Strum</button>
+</div></nav>
+
+<script>
+/* ---------- storage: localStorage if available, memory fallback ---------- */
+const store = (() => {
+  let mem = {};
+  let ok = false;
+  try { localStorage.setItem('__t','1'); localStorage.removeItem('__t'); ok = true; } catch(e){}
+  return {
+    get(k){ try { return ok ? JSON.parse(localStorage.getItem(k)) : (mem[k] ?? null); } catch(e){ return mem[k] ?? null; } },
+    set(k,v){ mem[k]=v; if(ok){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } }
+  };
+})();
+
+/* ---------- audio ---------- */
+let AC = null;
+function ctx(){ if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); return AC; }
+
+function pluck(freq, when=0, dur=1.6, gainMax=0.28){
+  const a = ctx(), t = a.currentTime + when;
+  const o1 = a.createOscillator(), o2 = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter();
+  o1.type='triangle'; o1.frequency.value=freq;
+  o2.type='sine'; o2.frequency.value=freq*2; // a bit of octave shimmer, nylon-ish
+  f.type='lowpass'; f.frequency.setValueAtTime(freq*6, t); f.frequency.exponentialRampToValueAtTime(freq*1.5, t+dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gainMax, t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  const g2 = a.createGain(); g2.gain.value = 0.25;
+  o1.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); g.connect(a.destination);
+  o1.start(t); o2.start(t); o1.stop(t+dur+0.05); o2.stop(t+dur+0.05);
+}
+function tick(when=0, accent=false){
+  const a = ctx(), t = a.currentTime + when;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type='square'; o.frequency.value = accent ? 1400 : 1000;
+  g.gain.setValueAtTime(accent?0.10:0.045, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t+0.05);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+0.06);
+}
+const STRING_FREQS = [392.00, 261.63, 329.63, 440.00]; // G C E A
+function strumSound(when=0, up=false){
+  // quick arpeggio of open-ish chord, reversed for up-strums, lighter on ups
+  const order = up ? [3,2,1,0] : [0,1,2,3];
+  order.forEach((s,i)=> pluck(STRING_FREQS[s], when + i*0.012, up?0.35:0.5, up?0.10:0.16));
+}
+function chordSound(frets){
+  frets.forEach((fr,i)=>{
+    if(fr === null) return;
+    pluck(STRING_FREQS[i]*Math.pow(2, fr/12), i*0.06, 1.8, 0.22);
+  });
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('section').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('tab-'+b.dataset.tab).classList.add('active');
+    stopStrum();
+  });
+});
+
+/* ---------- TUNE ---------- */
+document.querySelectorAll('.string-btn').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    pluck(parseFloat(b.dataset.freq), 0, 2.2, 0.3);
+    b.classList.add('playing'); setTimeout(()=>b.classList.remove('playing'), 600);
+  });
+});
+document.getElementById('playAll').addEventListener('click', ()=>{
+  [392.00,261.63,329.63,440.00].forEach((f,i)=> pluck(f, i*0.9, 1.6, 0.3));
+});
+
+/* ---------- chord data ---------- */
+// frets per string [G,C,E,A]; fingers same order (0 = open)
+const CHORDS = {
+  'C':   {frets:[0,0,0,3], fingers:[0,0,0,3]},
+  'Am':  {frets:[2,0,0,0], fingers:[2,0,0,0]},
+  'F':   {frets:[2,0,1,0], fingers:[2,0,1,0]},
+  'G':   {frets:[0,2,3,2], fingers:[0,1,3,2]},
+  'G7':  {frets:[0,2,1,2], fingers:[0,2,1,3]},
+  'C7':  {frets:[0,0,0,1], fingers:[0,0,0,1]},
+  'Em':  {frets:[0,4,3,2], fingers:[0,3,2,1]},
+  'Dm':  {frets:[2,2,1,0], fingers:[2,3,1,0]},
+  'D':   {frets:[2,2,2,0], fingers:[1,2,3,0]},
+  'A':   {frets:[2,1,0,0], fingers:[2,1,0,0]},
+  'A7':  {frets:[0,1,0,0], fingers:[0,1,0,0]},
+  'E7':  {frets:[1,2,0,2], fingers:[1,2,0,3]}
+};
+const GROUPS = [
+  {label:'Start here (weeks 1–2)', names:['C','Am','F']},
+  {label:'Next up (weeks 3–4)', names:['G','G7','C7']},
+  {label:'As songs need them', names:['Em','Dm','D','A','A7','E7']}
+];
+
+function chordSVG(name, scale=1){
+  const c = CHORDS[name];
+  const W=120, H=140, x0=22, xStep=25, y0=34, yStep=24, nFrets=4;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  // nut
+  s += `<rect x="${x0-2}" y="${y0-4}" width="${xStep*3+4}" height="4" rx="2" fill="#d9a05b"/>`;
+  // frets
+  for(let f=1; f<=nFrets; f++) s += `<line x1="${x0}" y1="${y0+f*yStep}" x2="${x0+xStep*3}" y2="${y0+f*yStep}" stroke="#3a615c" stroke-width="1.5"/>`;
+  // strings
+  for(let st=0; st<4; st++) s += `<line x1="${x0+st*xStep}" y1="${y0}" x2="${x0+st*xStep}" y2="${y0+nFrets*yStep}" stroke="#b8ad96" stroke-width="1.5"/>`;
+  // string letters
+  ['G','C','E','A'].forEach((L,st)=> s += `<text x="${x0+st*xStep}" y="${H-2}" font-size="11" fill="#b8ad96" text-anchor="middle" font-family="sans-serif">${L}</text>`);
+  // markers
+  c.frets.forEach((fr,st)=>{
+    const x = x0+st*xStep;
+    if(fr===0){
+      s += `<circle cx="${x}" cy="${y0-14}" r="5" fill="none" stroke="#79c7b0" stroke-width="1.8"/>`;
+    } else {
+      const y = y0 + (fr-0.5)*yStep;
+      s += `<circle cx="${x}" cy="${y}" r="9" fill="#ff6e5e"/>`;
+      const fing = c.fingers[st];
+      if(fing) s += `<text x="${x}" y="${y+4}" font-size="11" font-weight="bold" fill="#14302e" text-anchor="middle" font-family="sans-serif">${fing}</text>`;
+    }
+  });
+  s += `</svg>`;
+  return s;
+}
+
+const groupsEl = document.getElementById('chordGroups');
+GROUPS.forEach(g=>{
+  const div = document.createElement('div'); div.className='chord-group';
+  div.innerHTML = `<div class="group-label">${g.label}</div>`;
+  const grid = document.createElement('div'); grid.className='chord-grid';
+  g.names.forEach(n=>{
+    const card = document.createElement('div'); card.className='chord-card';
+    card.innerHTML = `<div class="cname">${n}</div>${chordSVG(n)}<div class="listen">tap to hear</div>`;
+    card.addEventListener('click', ()=> chordSound(CHORDS[n].frets));
+    grid.appendChild(card);
+  });
+  div.appendChild(grid);
+  groupsEl.appendChild(div);
+});
+
+/* ---------- CHANGES drill ---------- */
+const PAIRS = [['C','Am'],['Am','F'],['C','F'],['C','G'],['Am','G'],['F','G'],['C','G7'],['Am','Dm']];
+let curPair = store.get('uke_pair') || ['C','Am'];
+let drill = {running:false, count:0, t:60, iv:null};
+
+const chipsEl = document.getElementById('pairChips');
+PAIRS.forEach(p=>{
+  const b = document.createElement('button'); b.className='chip'; b.textContent = p[0]+' ↔ '+p[1];
+  b.addEventListener('click', ()=>{ if(drill.running) return; curPair = p; store.set('uke_pair', p); renderPair(); });
+  chipsEl.appendChild(b);
+});
+
+function renderPair(){
+  document.querySelectorAll('#pairChips .chip').forEach((b,i)=>
+    b.classList.toggle('sel', PAIRS[i][0]===curPair[0] && PAIRS[i][1]===curPair[1]));
+  document.getElementById('drillPair').innerHTML = curPair.map(n=>
+    `<div class="mini"><div class="cname">${n}</div>${chordSVG(n)}</div>`).join('');
+  const best = store.get('uke_best_'+curPair.join('')) ?? '–';
+  document.getElementById('statBest').textContent = best;
+  document.getElementById('statLast').textContent = '–';
+  resetDrillUI();
+}
+function resetDrillUI(){
+  drill.count = 0; drill.t = 60;
+  const tz = document.getElementById('tapZone');
+  tz.firstChild.textContent = 'Tap to start';
+  document.getElementById('tapCount').textContent = '';
+  const tm = document.getElementById('drillTimer');
+  tm.textContent = '60'; tm.classList.remove('warn');
+}
+document.getElementById('tapZone').addEventListener('click', ()=>{
+  const tz = document.getElementById('tapZone');
+  if(!drill.running){
+    drill.running = true; drill.count = 0; drill.t = 60;
+    tz.firstChild.textContent = 'Tap on every switch';
+    document.getElementById('tapCount').textContent = '0';
+    tick(0,true);
+    drill.iv = setInterval(()=>{
+      drill.t--;
+      const tm = document.getElementById('drillTimer');
+      tm.textContent = drill.t;
+      if(drill.t<=10){ tm.classList.add('warn'); tick(0, drill.t<=3); }
+      if(drill.t<=0) endDrill();
+    },1000);
+  } else {
+    drill.count++;
+    document.getElementById('tapCount').textContent = drill.count;
+    tick(0,false);
+  }
+});
+function endDrill(){
+  clearInterval(drill.iv); drill.running = false;
+  const key = 'uke_best_'+curPair.join('');
+  const prev = store.get(key) ?? 0;
+  document.getElementById('statLast').textContent = drill.count;
+  if(drill.count > prev){ store.set(key, drill.count); document.getElementById('statBest').textContent = drill.count; }
+  const tz = document.getElementById('tapZone');
+  tz.firstChild.textContent = (drill.count>prev && prev>0) ? 'New best! Tap to go again' : 'Done — tap to go again';
+  document.getElementById('tapCount').textContent = drill.count;
+  document.getElementById('drillTimer').textContent = '60';
+  document.getElementById('drillTimer').classList.remove('warn');
+  [0,.15,.3].forEach((w,i)=> pluck([523.25,659.25,783.99][i], w, 0.8, 0.18)); // little C major fanfare
+}
+renderPair();
+
+/* ---------- STRUM trainer ---------- */
+// 8 eighth-note slots: 'D','U',null
+const PATTERNS = [
+  {name:'All downs', slots:['D',null,'D',null,'D',null,'D',null]},
+  {name:'D–DU', slots:['D',null,'D','U','D',null,'D','U']},
+  {name:'Island (D–DU–UDU)', slots:['D',null,'D','U',null,'U','D','U']},
+  {name:'Downs + last up', slots:['D',null,'D',null,'D',null,'D','U']}
+];
+let curPat = store.get('uke_pat') ?? 0;
+let strum = {running:false, slot:0, nextTime:0, iv:null, visTimers:[]};
+const BEATS = ['1','&','2','&','3','&','4','&'];
+
+const patChips = document.getElementById('patternChips');
+PATTERNS.forEach((p,i)=>{
+  const b = document.createElement('button'); b.className='chip'; b.textContent = p.name;
+  b.addEventListener('click', ()=>{ curPat = i; store.set('uke_pat', i); renderLane(); if(strum.running){ stopStrum(); startStrum(); } });
+  patChips.appendChild(b);
+});
+
+function renderLane(){
+  document.querySelectorAll('#patternChips .chip').forEach((b,i)=> b.classList.toggle('sel', i===curPat));
+  const lane = document.getElementById('lane');
+  lane.innerHTML = '';
+  PATTERNS[curPat].slots.forEach((s,i)=>{
+    const d = document.createElement('div');
+    d.className = 'slot' + (s==='D' ? ' down' : s==='U' ? ' up' : '');
+    d.innerHTML = `<div class="arrow">${s==='D'?'↓':s==='U'?'↑':'·'}</div><div class="beat">${BEATS[i]}</div>`;
+    lane.appendChild(d);
+  });
+}
+renderLane();
+
+document.getElementById('bpm').addEventListener('input', e=>{
+  document.getElementById('bpmVal').textContent = e.target.value;
+});
+
+function startStrum(){
+  const a = ctx();
+  strum.running = true; strum.slot = 0;
+  strum.nextTime = a.currentTime + 0.1;
+  document.getElementById('strumGo').textContent = 'Stop';
+  strum.iv = setInterval(schedule, 40);
+}
+function schedule(){
+  const a = ctx();
+  const bpm = parseInt(document.getElementById('bpm').value);
+  const eighth = 60/bpm/2;
+  const clickRests = document.getElementById('clickEvery').checked;
+  while(strum.nextTime < a.currentTime + 0.15){
+    const i = strum.slot % 8;
+    const s = PATTERNS[curPat].slots[i];
+    if(s==='D') strumSound(strum.nextTime - a.currentTime, false);
+    else if(s==='U') strumSound(strum.nextTime - a.currentTime, true);
+    else if(clickRests && i%2===0) tick(strum.nextTime - a.currentTime, false);
+    if(i===0) tick(strum.nextTime - a.currentTime, true);
+    // visual
+    const delay = Math.max(0,(strum.nextTime - a.currentTime)*1000);
+    const slotIndex = i, isRest = !s;
+    strum.visTimers.push(setTimeout(()=>{
+      document.querySelectorAll('.slot').forEach((el,j)=>{
+        el.classList.toggle('lit', j===slotIndex && !isRest);
+        el.classList.toggle('lit-rest', j===slotIndex && isRest);
+      });
+    }, delay));
+    strum.nextTime += eighth;
+    strum.slot++;
+  }
+}
+function stopStrum(){
+  if(!strum.running) return;
+  strum.running = false;
+  clearInterval(strum.iv);
+  strum.visTimers.forEach(clearTimeout); strum.visTimers = [];
+  document.querySelectorAll('.slot').forEach(el=>el.classList.remove('lit','lit-rest'));
+  const btn = document.getElementById('strumGo'); if(btn) btn.textContent = 'Start';
+}
+document.getElementById('strumGo').addEventListener('click', ()=> strum.running ? stopStrum() : startStrum());
+</script>
+</body>
+</html>

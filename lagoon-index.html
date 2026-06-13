@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Lagoon · Ukulele</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Carter+One&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --lagoon:#14302e; --lagoon-deep:#0d2422; --lagoon-card:#1c3d3a;
+    --sand:#efe3c8; --sand-dim:#b8ad96;
+    --coral:#ff6e5e; --seaglass:#79c7b0; --koa:#d9a05b;
+    --display:"Carter One",cursive;
+    --body:"Atkinson Hyperlegible",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{
+    background:var(--lagoon);
+    background-image:radial-gradient(ellipse 120% 60% at 50% -10%, #1e4541 0%, var(--lagoon) 60%);
+    color:var(--sand);font-family:var(--body);min-height:100vh;
+    display:flex;align-items:center;justify-content:center;padding:24px;
+  }
+  .wrap{max-width:520px;width:100%;}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px;}
+  .title{font-family:var(--display);font-size:32px;letter-spacing:.5px;}
+  .title .accent{color:var(--coral);}
+  .tag{font-family:var(--body);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+    color:var(--lagoon-deep);background:var(--seaglass);border-radius:4px;padding:4px 8px;user-select:none;}
+  .subtitle{font-size:14px;color:var(--sand-dim);margin-bottom:24px;line-height:1.5;}
+  a.app{display:flex;align-items:center;gap:16px;background:var(--lagoon-card);
+    border:1.5px solid #2a514d;border-radius:14px;padding:18px;margin-bottom:14px;
+    text-decoration:none;color:var(--sand);transition:border-color .15s;}
+  a.app:active{border-color:var(--coral);}
+  .glyph{width:54px;height:54px;border:1.5px solid var(--koa);border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--display);font-size:30px;color:var(--coral);background:var(--lagoon-deep);flex:0 0 auto;}
+  .app h2{font-family:var(--display);font-size:19px;margin-bottom:3px;color:var(--seaglass);}
+  .app p{font-size:13px;color:var(--sand-dim);line-height:1.5;}
+  .tip{font-size:12px;color:#7d9b94;text-align:center;margin-top:18px;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">La<span class="accent">goon</span></div>
+    <span class="tag">GCEA</span>
+  </header>
+  <div class="subtitle">Ukulele practice, sized to the day's energy. Low-tier days count.</div>
+  <a class="app" href="uke-practice.html">
+    <span class="glyph">♪</span>
+    <span>
+      <h2>Practice</h2>
+      <p>Reference-tone tuner · tap-to-hear chord library · one-minute changes drill · strum-pattern trainer</p>
+    </span>
+  </a>
+  <a class="app" href="lagoon-plan.html">
+    <span class="glyph">☰</span>
+    <span>
+      <h2>The Plan</h2>
+      <p>Energy-tiered roadmap · three session sizes · week-by-week chord path · honest concussion notes</p>
+    </span>
+  </a>
+  <div class="tip">Open the app, then Share → Add to Home Screen for full-screen use.<br>Progress saves on this device.</div>
+</div>
+</body>
+</html>
